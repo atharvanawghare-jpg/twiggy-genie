@@ -13,5 +13,6 @@ for i in {1..40}; do
   sleep .25
 done
 export TEST_BASE="http://127.0.0.1:$PORT"
+python tests/test_planner.py
 python tests/test_security.py
 python scripts/evaluate.py --base "$TEST_BASE"

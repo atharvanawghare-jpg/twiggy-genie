@@ -2,6 +2,9 @@
 
 **A safety-first food ordering assistant built around Model Context Protocol.**
 
+Live Genie: https://twiggy-genie-qy30.onrender.com/  
+Remote MCP: https://twiggy-genie-qy30.onrender.com/mcp
+
 Twiggy Genie connects a food-commerce backend to external MCP clients and a
 responsive conversational web app. It was built for the India AI Open Round 2
 brief, using the supplied synthetic Twiggy dataset: 120 restaurants, 3,000
@@ -95,11 +98,10 @@ may be disabled for a non-evaluation deployment via ENABLE_EVAL_TOKEN=false.
 The repo supports Docker and contains a Render blueprint (`render.yaml`).
 In Render, choose New → Blueprint and select this GitHub repository, then configure
 `GEMINI_API_KEY` privately (optional; do not paste a key into a public repository).
-Set `PUBLIC_BASE_URL` to the resulting HTTPS origin to advertise the correct MCP
-resource URL. The health endpoint is `/health`. Production services must have
+On Render the MCP resource URL is inferred from `RENDER_EXTERNAL_URL`.
+On other hosts set `PUBLIC_BASE_URL` to the resulting HTTPS origin. The health endpoint is `/health`. Production services must have
 HTTPS and a durable database/volume; a free Render instance may sleep and its
-ephemeral SQLite file may reset. The local deployment is fully testable; no
-public hosting URL is claimed as verified by these test results.
+ephemeral SQLite file may reset. The local results below are separate from the hosted smoke tests.
 
 Docker alternative:
 
@@ -124,7 +126,7 @@ successful previews receive a separate "yes" and must place successfully.
 | Task success | 36/40 (90.0%) |
 | Detected constraint violations | 0 |
 | Average MCP tool calls | 3.83 |
-| Mean end-to-end latency | 244.43 ms |
+| Mean end-to-end latency | 227.03 ms |
 | Model tokens | 0 |
 | Model cost | $0 in fallback mode |
 
@@ -139,6 +141,12 @@ approval requirement (not a fabricated price). Case 6 refers to a restaurant
 name not present in the catalogue; Genie refuses instead of inventing it.
 The remaining unavailable cases are reported as failures rather than counted
 as successful purchases.
+
+A hosted Gemini smoke test identified a separate regression: the model returned
+query “spicy” and an inferred maximum spice of 5, which masked the explicit minimum.
+The planner now rejects speculative name filters and preserves explicit spice
+constraints; `tests/test_planner.py` covers the observed response. The 40-intent
+local evaluation remains at 36/40 with zero detected constraint violations.
 
 ## Walkthrough talking points
 

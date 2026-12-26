@@ -15,7 +15,7 @@ class Verifier(TokenVerifier):
         uid=db.verify(token)
         return AccessToken(token=token,client_id=uid,subject=uid,scopes=["commerce"]) if uid else None
 
-base=os.getenv("PUBLIC_BASE_URL","http://127.0.0.1:8000").rstrip("/")
+base=(os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL") or "http://127.0.0.1:8000").rstrip("/")
 # Host checks are left to the reverse proxy in hosted deployments; origin checks
 # are enforced by the main ASGI middleware. Tokens are required on every request.
 mcp=FastMCP("Twiggy Commerce",instructions="Search and preview safely. Never place without explicit user confirmation; above ₹2000 ask twice.",
